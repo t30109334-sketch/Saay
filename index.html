@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#10b981">
+    <title>سعي - Saay</title>
+    <style>
+        :root {
+            --bg: #f8fafc; --surface: #fff; --surface2: #f1f5f9;
+            --text: #1e293b; --text2: #64748b; --border: #e2e8f0;
+            --primary: #10b981; --primary-dark: #059669; --primary-light: #d1fae5;
+            --danger: #ef4444; --danger-light: #fee2e2;
+            --nav-height: 68px; --header-height: 56px;
+        }
+        .dark {
+            --bg: #0f172a; --surface: #1e293b; --surface2: #273548;
+            --text: #f1f5f9; --text2: #94a3b8; --border: #334155;
+            --primary-light: #064e3b; --danger-light: #450a0a;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Segoe UI', 'Tajawal', sans-serif;
+            background: var(--bg); color: var(--text);
+            min-height: 100dvh; padding-bottom: calc(var(--nav-height) + 20px);
+            padding-top: var(--header-height);
+            transition: background 0.2s, color 0.2s;
+            -webkit-tap-highlight-color: transparent; user-select: none;
+        }
+        .header {
+            position: fixed; top:0; left:0; right:0; z-index:100;
+            background: var(--surface); border-bottom: 1px solid var(--border);
+            padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
+            height: var(--header-height); box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .logo { font-size:1.4rem; font-weight:800; color:var(--primary); display:flex; align-items:center; gap:8px; }
+        .logo .icon { width:34px; height:34px; background:var(--primary); border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.1rem; }
+        .icon-btn { width:38px; height:38px; border-radius:50%; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; font-size:1.1rem; display:flex; align-items:center; justify-content:center; }
+        .page { display:none; padding:12px 14px; animation:fadeIn 0.25s; }
+        .page.active { display:block; }
+        @keyframes fadeIn { from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:translateY(0)} }
+        .card { background:var(--surface); border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,0.08); border:1px solid var(--border); }
+        .card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+        .badge { padding:5px 12px; border-radius:20px; font-size:0.75rem; font-weight:600; background:var(--primary-light); color:var(--primary-dark); }
+        .btn { padding:10px 18px; border-radius:25px; font-weight:600; font-size:0.9rem; border:none; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+        .btn-primary { background:var(--primary); color:#fff; }
+        .btn-danger { background:var(--danger); color:#fff; }
+        .btn-outline { background:transparent; border:2px solid var(--border); color:var(--text); }
+        .btn-sm { padding:6px 14px; font-size:0.8rem; }
+        .btn-block { width:100%; justify-content:center; }
+        .input, .select { width:100%; padding:12px; border-radius:10px; border:2px solid var(--border); background:var(--surface); color:var(--text); font-size:0.95rem; outline:none; margin-top:8px; }
+        .input:focus, .select:focus { border-color:var(--primary); }
+        .timer-display { font-size:2.8rem; font-weight:900; text-align:center; color:var(--primary); font-family:monospace; direction:ltr; }
+        .session-row { display:flex; align-items:flex-start; justify-content:space-between; padding:14px; background:var(--surface); border-radius:10px; margin-bottom:8px; border:1px solid var(--border); gap:12px; flex-wrap:wrap; }
+        .avatar { width:44px; height:44px; border-radius:50%; background:var(--primary-light); color:var(--primary-dark); display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
+        .session-info { flex:1; min-width:180px; }
+        .session-details { font-size:0.8rem; color:var(--text2); margin-top:4px; }
+        .session-actions { display:flex; gap:6px; }
+        .btn-icon { width:36px; height:36px; border-radius:50%; background:var(--surface2); border:none; cursor:pointer; font-size:1rem; }
+        .btn-icon.danger { background:var(--danger-light); color:var(--danger); }
+        .bottom-nav { position:fixed; bottom:0; left:0; right:0; z-index:100; background:var(--surface); border-top:1px solid var(--border); display:flex; justify-content:space-around; height:var(--nav-height); box-shadow:0 -2px 10px rgba(0,0,0,0.06); padding-bottom:env(safe-area-inset-bottom); }
+        .nav-item { display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; padding:8px 14px; border-radius:12px; color:var(--text2); font-size:0.7rem; font-weight:600; border:none; background:none; }
+        .nav-item.active { color:var(--primary); background:var(--primary-light); }
+        .modal-backdrop { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,0.5); display:flex; align-items:flex-end; justify-content:center; }
+        .modal { background:var(--surface); border-radius:20px 20px 0 0; width:100%; max-width:500px; max-height:85vh; overflow-y:auto; padding:20px; animation:slideUp 0.3s; }
+        @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+        .toast { position:fixed; top:70px; left:50%; transform:translateX(-50%); z-index:300; background:#1e293b; color:#fff; padding:12px 20px; border-radius:25px; font-weight:600; animation:toastIn 0.3s, toastOut 0.3s 2s forwards; }
+        @keyframes toastIn { from{opacity:0; transform:translate(-50%, -20px)} to{opacity:1; transform:translate(-50%, 0)} }
+        @keyframes toastOut { from{opacity:1} to{opacity:0; transform:translate(-50%, -20px)} }
+        .login-screen { position:fixed; inset:0; z-index:9998; background:var(--bg); display:flex; align-items:center; justify-content:center; flex-direction:column; }
+        .price-tag { padding:8px 14px; border-radius:20px; border:2px solid var(--border); cursor:pointer; font-weight:600; font-size:0.8rem; background:var(--surface); color:var(--text); }
+        .price-tag.selected { border-color:var(--primary); background:var(--primary-light); color:var(--primary-dark); }
+        .datetime-box { background:var(--primary-light); border-radius:12px; padding:12px; margin-bottom:14px; text-align:center; }
+        .datetime-box .date { font-size:1.1rem; font-weight:700; }
+        .datetime-box .time { font-size:2rem; font-weight:900; direction:ltr; color:var(--primary-dark); }
+        .day-separator { text-align:center; margin:16px 0 8px; font-weight:700; color:var(--primary); border-top:2px solid var(--border); padding-top:12px; }
+        .day-separator span { background:var(--surface); padding:4px 16px; border-radius:20px; border:1px solid var(--border); }
+        .quick-prices { display:flex; gap:8px; margin:8px 0; flex-wrap:wrap; }
+        .quick-price-btn { flex:1; min-width:70px; padding:10px 6px; border-radius:12px; border:1px solid var(--border); background:var(--surface2); color:var(--text); font-weight:600; font-size:0.75rem; cursor:pointer; transition:all 0.2s; text-align:center; }
+        .quick-price-btn:active { background:var(--primary); color:#fff; border-color:var(--primary); }
+    </style>
+</head>
+<body>
+
+<!-- شاشة الدخول -->
+<div id="loginScreen" class="login-screen">
+    <div class="card" style="width:90%; max-width:320px; text-align:center;">
+        <div class="logo"><div class="icon">S</div>سعي Saay</div>
+        <h3 data-i18n="loginTitle">🔐 كلمة المرور</h3>
+        <input type="password" class="input" id="passwordInput" placeholder="••••••" inputmode="numeric">
+        <button class="btn btn-primary btn-block" id="btnLogin" data-i18n="loginBtn">دخول</button>
+        <p id="loginError" style="color:var(--danger); margin-top:8px;"></p>
+    </div>
+</div>
+
+<!-- الترحيب -->
+<div id="welcomeOverlay" style="position:fixed;inset:0;z-index:9999;background:#10b981;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;">
+    <div style="font-size:2.4rem;font-weight:900;color:#fff;">Welcome to Saay</div>
+</div>
+
+<!-- الهيدر -->
+<header class="header">
+    <div class="logo"><div class="icon">S</div>سعي</div>
+    <div style="display:flex; gap:8px;">
+        <button class="icon-btn" id="btnDark">🌙</button>
+        <button class="icon-btn" id="btnLang">🌐</button>
+    </div>
+</header>
+
+<!-- الصفحة الرئيسية -->
+<div class="page active" id="dashboard">
+    <div class="datetime-box">
+        <div class="date" id="dateDisplay">--</div>
+        <div class="time" id="timeDisplay">--:--:--</div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+        <div class="card"><div class="value" id="vActive">0</div><div data-i18n="active">نشطة</div></div>
+        <div class="card"><div class="value" id="vToday">0 ج.م</div><div data-i18n="todayRev">إيرادات اليوم</div></div>
+        <div class="card"><div class="value" id="vMonth">0 ج.م</div><div data-i18n="monthRev">الشهر</div></div>
+        <div class="card"><div class="value" id="vCount">0</div><div data-i18n="monthSessions">جلسات الشهر</div></div>
+    </div>
+    <div class="card">
+        <div class="card-header"><span data-i18n="newSession">بدء جلسة جديدة</span></div>
+        <input class="input" id="sName" data-i18n-placeholder="namePlaceholder" placeholder="اسم العميل">
+        <input class="input" id="sPhone" data-i18n-placeholder="phonePlaceholder" placeholder="رقم الموبايل">
+        <select class="select" id="sEmployee">
+            <option>محمود</option><option>أحمد</option><option>رحمة</option><option>ضحى</option><option>باهر</option>
+        </select>
+        <select class="select" id="sShift">
+            <option value="morning">8 صباحاً - 4 عصراً</option>
+            <option value="evening">4 عصراً - 12 مساءً</option>
+            <option value="full">يوم كامل (12 ساعة)</option>
+        </select>
+        <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:6px;" id="priceTags">
+            <button class="price-tag selected" data-plan="hourly">بالساعة</button>
+            <button class="price-tag" data-plan="3hours">3 ساعات</button>
+            <button class="price-tag" data-plan="6hours">6 ساعات</button>
+            <button class="price-tag" data-plan="fullday">يوم كامل</button>
+            <button class="price-tag" data-plan="sub50">اشتراك 50</button>
+            <button class="price-tag" data-plan="sub100">اشتراك 100</button>
+            <button class="price-tag" data-plan="monthly">شهري</button>
+        </div>
+        <div style="margin-top:8px; display:flex; gap:6px;">
+            <input class="input" id="extraName" placeholder="إضافة" style="margin-top:0;"><input class="input" id="extraPrice" placeholder="سعر" style="width:80px; margin-top:0;"><button class="btn btn-outline btn-sm" id="addExtra">+</button>
+        </div>
+        <div id="extrasList" style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+        <textarea class="input" id="sNotes" data-i18n-placeholder="notesPlaceholder" placeholder="ملاحظات"></textarea>
+        <button class="btn btn-primary btn-block" id="startSession" data-i18n="startBtn" style="margin-top:12px;">ابدأ الجلسة 🟢</button>
+    </div>
+    <div class="card">
+        <div class="card-header"><span data-i18n="activeSessions">الجلسات النشطة</span><span class="badge" id="activeCount">0</span></div>
+        <div id="activeList"></div>
+    </div>
+</div>
+
+<!-- السجل -->
+<div class="page" id="historyPage">
+    <div class="card">
+        <div class="card-header"><span data-i18n="history">السجل</span></div>
+        <input class="input" id="searchHistory" data-i18n-placeholder="searchPlaceholder" placeholder="بحث بالاسم أو الموبايل">
+        <div style="display:flex; gap:8px; margin-top:8px;"><input type="date" class="input" id="filterDate"><button class="btn btn-outline btn-sm" id="clearFilter" data-i18n="clear">مسح</button></div>
+        <div id="historyList" style="margin-top:12px;"></div>
+    </div>
+</div>
+
+<!-- الكاش -->
+<div class="page" id="cashPage">
+    <div class="card">
+        <div class="card-header"><span data-i18n="cash">الكاش</span><span id="cashBal">0 ج.م</span></div>
+        <input type="number" class="input" id="cashAmt" placeholder="المبلغ">
+        <select class="select" id="cashType"><option value="in">وارد</option><option value="out">صادر</option></select>
+        <input class="input" id="cashDesc" placeholder="وصف">
+        <button class="btn btn-primary btn-block" id="addCash" data-i18n="addCash">إضافة 💰</button>
+    </div>
+    <div class="card"><div class="card-header">سجل الكاش</div><div id="cashList"></div></div>
+</div>
+
+<!-- مشتريات الموظفين -->
+<div class="page" id="purchasesPage">
+    <div class="card">
+        <div class="card-header"><span data-i18n="purchases">مشتريات الموظفين</span></div>
+        <select class="select" id="purEmployee"><option>محمود</option><option>أحمد</option><option>رحمة</option><option>ضحى</option><option>باهر</option></select>
+        <input type="number" class="input" id="purAmount" placeholder="المبلغ">
+        <input class="input" id="purDesc" placeholder="الوصف (ساندوتش)">
+        <button class="btn btn-primary btn-block" id="addPurchase" data-i18n="record">تسجيل 🧾</button>
+    </div>
+    <div class="card"><div class="card-header">سجل المشتريات</div><div id="purchasesList"></div></div>
+</div>
+
+<!-- المطبخ -->
+<div class="page" id="kitchenPage">
+    <div class="card">
+        <div class="card-header"><span data-i18n="kitchen">المطبخ</span></div>
+        <input class="input" id="kName" placeholder="اسم الصنف">
+        <input type="number" class="input" id="kPrice" placeholder="السعر">
+        <input type="number" class="input" id="kQty" placeholder="الكمية">
+        <button class="btn btn-primary btn-block" id="addKitchen" data-i18n="addKitchen">إضافة 🍔</button>
+    </div>
+    <div class="card"><div class="card-header">أصناف المطبخ</div><div id="kitchenList"></div></div>
+</div>
+
+<!-- الإعدادات -->
+<div class="page" id="settingsPage">
+    <div class="card">
+        <div class="card-header"><span data-i18n="settingsTitle">الإعدادات</span></div>
+        <button class="btn btn-outline btn-block" id="exportBtn">💾 تصدير البيانات</button>
+        <button class="btn btn-outline btn-block" id="importBtn" style="margin-top:8px;">📂 استيراد البيانات</button>
+        <input type="file" id="importFile" accept=".json" hidden>
+    </div>
+    <div class="card">
+        <div class="card-header"><span data-i18n="pricingSettings">أسعار النظام</span></div>
+        <div style="margin-bottom:8px;"><label>سعر الساعة</label><input type="number" class="input" id="setHourly" placeholder="25"></div>
+        <div style="margin-bottom:8px;"><label>سعر 3 ساعات</label><input type="number" class="input" id="set3Hours" placeholder="55"></div>
+        <div style="margin-bottom:8px;"><label>سعر 6 ساعات</label><input type="number" class="input" id="set6Hours" placeholder="100"></div>
+        <div style="margin-bottom:8px;"><label>سعر اليوم الكامل</label><input type="number" class="input" id="setFullDay" placeholder="150"></div>
+        <div style="margin-bottom:8px;"><label>اشتراك 50 ساعة</label><input type="number" class="input" id="setSub50" placeholder="750"></div>
+        <div style="margin-bottom:8px;"><label>اشتراك 100 ساعة</label><input type="number" class="input" id="setSub100" placeholder="1100"></div>
+        <div style="margin-bottom:8px;"><label>اشتراك شهري</label><input type="number" class="input" id="setMonthly" placeholder="3000"></div>
+        <button class="btn btn-primary btn-block" id="savePrices" data-i18n="savePrices">حفظ الأسعار 💾</button>
+    </div>
+    <button class="btn btn-danger btn-block" id="logoutBtn" data-i18n="logout" style="margin-top:16px;">تسجيل خروج</button>
+</div>
+
+<!-- مودال إنهاء الجلسة -->
+<div class="modal-backdrop" id="endModal" style="display:none;">
+    <div class="modal">
+        <h3 data-i18n="endTitle">إنهاء الجلسة</h3>
+        <div id="endInfo" style="margin:12px 0;"></div>
+        <div style="margin-bottom:8px;"><label data-i18n="finalPrice">السعر النهائي (قابل للتعديل)</label>
+            <input type="number" class="input" id="endFinalPrice" style="font-size:1.2rem; font-weight:700; text-align:center;">
+        </div>
+        <div class="quick-prices">
+            <button class="quick-price-btn" data-price="25">ساعة 25</button>
+            <button class="quick-price-btn" data-price="55">3 ساعات 55</button>
+            <button class="quick-price-btn" data-price="100">6 ساعات 100</button>
+            <button class="quick-price-btn" data-price="150">يوم كامل 150</button>
+            <button class="quick-price-btn" data-price="750">اشتراك 50</button>
+            <button class="quick-price-btn" data-price="1100">اشتراك 100</button>
+            <button class="quick-price-btn" data-price="3000">شهري 3000</button>
+        </div>
+        <div style="display:flex; gap:6px;"><input class="input" id="endExtraName" placeholder="إضافة" style="margin-top:0;"><input class="input" id="endExtraPrice" placeholder="سعر" style="width:70px; margin-top:0;"><button class="btn btn-outline btn-sm" id="addEndExtra">+</button></div>
+        <div id="endExtrasList" style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+        <select class="select" id="endPayment"><option value="cash">كاش</option><option value="transfer">تحويل</option><option value="subscription">اشتراك</option></select>
+        <button class="btn btn-danger btn-block" id="confirmEnd" data-i18n="confirmEnd" style="margin-top:12px;">تأكيد إنهاء الجلسة 🔴</button>
+        <button class="btn btn-outline btn-block" id="cancelEnd" data-i18n="cancel" style="margin-top:6px;">إلغاء</button>
+    </div>
+</div>
+
+<!-- نافذة إضافة إضافات لجلسة نشطة -->
+<div class="modal-backdrop" id="addExtrasModal" style="display:none;">
+    <div class="modal">
+        <h3>إضافة مشتريات للعميل</h3>
+        <div style="display:flex; gap:6px; margin-top:12px;">
+            <input class="input" id="addExtName" placeholder="اسم الإضافة" style="flex:1;">
+            <input type="number" class="input" id="addExtPrice" placeholder="السعر" style="width:80px;">
+            <button class="btn btn-primary btn-sm" id="saveAddExtras">إضافة</button>
+        </div>
+        <button class="btn btn-outline btn-block" id="cancelAddExtras" style="margin-top:12px;">إغلاق</button>
+    </div>
+</div>
+
+<!-- شريط التنقل -->
+<nav class="bottom-nav">
+    <button class="nav-item active" data-page="dashboard">🏠 <span data-i18n="navHome">الرئيسية</span></button>
+    <button class="nav-item" data-page="historyPage">📋 <span data-i18n="navHistory">السجل</span></button>
+    <button class="nav-item" data-page="cashPage">💵 <span data-i18n="navCash">الكاش</span></button>
+    <button class="nav-item" data-page="purchasesPage">🧾 <span data-i18n="navPurchases">المشتريات</span></button>
+    <button class="nav-item" data-page="kitchenPage">🍔 <span data-i18n="navKitchen">المطبخ</span></button>
+    <button class="nav-item" data-page="settingsPage">⚙️ <span data-i18n="navSettings">الإعدادات</span></button>
+</nav>
+
+<div id="toastContainer"></div>
+
+<script>
+(function() {
+    const PASSWORD = "01108362364";
+
+    const DEFAULT_PRICES = {
+        hourly: 25, threeHours: 55, sixHours: 100, fullDay: 150,
+        sub50: 750, sub100: 1100, monthly: 3000
+    };
+
+    function getPrices() {
+        const saved = localStorage.getItem('saay_prices');
+        if (saved) {
+            try { return { ...DEFAULT_PRICES, ...JSON.parse(saved) }; } catch(e) {}
+        }
+        return { ...DEFAULT_PRICES };
+    }
+
+    function savePrices(prices) {
+        localStorage.setItem('saay_prices', JSON.stringify(prices));
+    }
+
+    const i18n = {
+        ar: {
+            loginTitle: "🔐 كلمة المرور", loginBtn: "دخول",
+            active: "نشطة", todayRev: "إيرادات اليوم", monthRev: "إيرادات الشهر", monthSessions: "جلسات الشهر",
+            newSession: "بدء جلسة جديدة", namePlaceholder: "اسم العميل", phonePlaceholder: "رقم الموبايل",
+            notesPlaceholder: "ملاحظات", startBtn: "ابدأ الجلسة 🟢", activeSessions: "الجلسات النشطة",
+            history: "السجل", searchPlaceholder: "بحث بالاسم أو الموبايل", clear: "مسح",
+            cash: "الكاش", addCash: "إضافة 💰",
+            purchases: "مشتريات الموظفين", record: "تسجيل 🧾",
+            kitchen: "المطبخ", addKitchen: "إضافة 🍔",
+            settingsTitle: "الإعدادات", pricingSettings: "أسعار النظام", savePrices: "حفظ الأسعار 💾",
+            logout: "تسجيل خروج",
+            navHome: "الرئيسية", navHistory: "السجل", navCash: "الكاش", navPurchases: "المشتريات", navKitchen: "المطبخ", navSettings: "الإعدادات",
+            endTitle: "إنهاء الجلسة", finalPrice: "السعر النهائي (قابل للتعديل)", confirmEnd: "تأكيد إنهاء الجلسة 🔴", cancel: "إلغاء"
+        },
+        en: {
+            loginTitle: "🔐 Password", loginBtn: "Login",
+            active: "Active", todayRev: "Today's Revenue", monthRev: "Monthly Revenue", monthSessions: "Monthly Sessions",
+            newSession: "New Session", namePlaceholder: "Customer Name", phonePlaceholder: "Phone Number",
+            notesPlaceholder: "Notes", startBtn: "Start Session 🟢", activeSessions: "Active Sessions",
+            history: "History", searchPlaceholder: "Search by name or phone", clear: "Clear",
+            cash: "Cash", addCash: "Add Entry 💰",
+            purchases: "Employee Purchases", record: "Record 🧾",
+            kitchen: "Kitchen", addKitchen: "Add 🍔",
+            settingsTitle: "Settings", pricingSettings: "System Prices", savePrices: "Save Prices 💾",
+            logout: "Logout",
+            navHome: "Home", navHistory: "History", navCash: "Cash", navPurchases: "Purchases", navKitchen: "Kitchen", navSettings: "Settings",
+            endTitle: "End Session", finalPrice: "Final Price (editable)", confirmEnd: "Confirm End Session 🔴", cancel: "Cancel"
+        }
+    };
+    let lang = localStorage.getItem('saay_lang') || 'ar';
+    function t(key) { return i18n[lang][key] || key; }
+    function updateLang() {
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                el.placeholder = t(el.dataset.i18nPlaceholder || el.dataset.i18n);
+            } else {
+                el.textContent = t(el.dataset.i18n);
+            }
+        });
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('btnLang').textContent = lang === 'ar' ? 'EN' : 'AR';
+    }
+
+    const STORAGE = {
+        active: 'saay_active', history: 'saay_history', cash: 'saay_cash',
+        purchases: 'saay_purchases', kitchen: 'saay_kitchen'
+    };
+    const getStore = k => JSON.parse(localStorage.getItem(k) || '[]');
+    const setStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    let selectedPlan = 'hourly', tempExtras = [], endExtras = [];
+    let currentAddSessionId = null; // للجلسة التي نضيف لها مشتريات
+
+    function showToast(msg, type='') {
+        const c = document.getElementById('toastContainer');
+        const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+        if (type === 'error') t.style.background = '#ef4444';
+        else if (type === 'success') t.style.background = '#10b981';
+        c.appendChild(t); setTimeout(() => t.remove(), 2500);
+    }
+
+    function fmtTime(ms) {
+        const s = Math.floor(ms/1000), h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+        return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+    }
+
+    function calcPrice(plan, h) {
+        const prices = getPrices();
+        if (plan === 'hourly') {
+            if (h <= 1) return prices.hourly;
+            if (h < 2) return Math.round(prices.hourly * 1.6);
+            if (h <= 2) return prices.hourly * 2;
+            if (h <= 3) return prices.threeHours;
+            if (h <= 6) return prices.sixHours;
+            if (h <= 7) return Math.round(prices.fullDay * 0.77);
+            return prices.fullDay;
+        }
+        if (plan === '3hours') return h <= 3 ? prices.threeHours : h <= 6 ? prices.sixHours : prices.fullDay;
+        if (plan === '6hours') return h <= 6 ? prices.sixHours : prices.fullDay;
+        if (plan === 'fullday') return prices.fullDay;
+        return 0;
+    }
+
+    function updateUI() {
+        const active = getStore(STORAGE.active);
+        document.getElementById('vActive').textContent = active.length;
+        document.getElementById('activeCount').textContent = active.length;
+
+        const history = getStore(STORAGE.history);
+        const purchases = getStore(STORAGE.purchases);
+        const today = new Date().toISOString().slice(0,10), month = today.slice(0,7);
+        const sessionsRevToday = history.filter(h=>h.date===today).reduce((s,h)=>s+(h.totalPrice||0),0);
+        const sessionsRevMonth = history.filter(h=>h.date&&h.date.startsWith(month)).reduce((s,h)=>s+(h.totalPrice||0),0);
+        const purRevToday = purchases.filter(p=>p.date&&p.date.startsWith(today)).reduce((s,p)=>s+(p.amount||0),0);
+        const purRevMonth = purchases.filter(p=>p.date&&p.date.startsWith(month)).reduce((s,p)=>s+(p.amount||0),0);
+        document.getElementById('vToday').textContent = (sessionsRevToday + purRevToday) + ' ج.م';
+        document.getElementById('vMonth').textContent = (sessionsRevMonth + purRevMonth) + ' ج.م';
+        document.getElementById('vCount').textContent = history.filter(h=>h.date&&h.date.startsWith(month)).length + ' / ' + purchases.filter(p=>p.date&&p.date.startsWith(month)).length;
+
+        renderActive(); renderHistory(); renderCash(); renderPurchases(); renderKitchen();
+    }
+
+    function renderActive() {
+        const active = getStore(STORAGE.active);
+        document.getElementById('activeList').innerHTML = active.length ? active.map(s => {
+            const elapsed = Date.now() - s.startTime, hrs = elapsed/3600000;
+            const price = calcPrice(s.plan, hrs), extrasTotal = (s.extras||[]).reduce((a,b)=>a+b.price,0);
+            return `<div class="session-row">
+                <div class="avatar">${s.name[0]}</div>
+                <div class="session-info">
+                    <b>${s.name}</b>
+                    <div class="session-details">${s.employee} · ${s.phone||''} · ${s.shift}<br>🧃 ${(s.extras||[]).map(e=>`${e.name} (${e.price}ج)`).join(', ') || 'لا يوجد'}</div>
+                </div>
+                <div style="text-align:center;"><span style="font-weight:bold;">${fmtTime(elapsed)}</span><br>~${price+extrasTotal} ج.م</div>
+                <div class="session-actions">
+                    <button class="btn-icon" onclick="editActive('${s.id}')">✏️</button>
+                    <button class="btn-icon" onclick="openAddExtras('${s.id}')">🧃</button>
+                    <button class="btn-icon danger" onclick="deleteActive('${s.id}')">🗑️</button>
+                    <button class="btn-icon" onclick="openEndModal('${s.id}')">⏹</button>
+                </div>
+            </div>`;
+        }).join('') : '<div style="text-align:center;padding:20px;">لا توجد جلسات</div>';
+    }
+
+    window.deleteActive = id => { if(confirm('حذف؟')){ setStore(STORAGE.active, getStore(STORAGE.active).filter(s=>s.id!==id)); updateUI(); } };
+    window.editActive = id => { const active = getStore(STORAGE.active); const s = active.find(s=>s.id===id); if(s){ const n = prompt('اسم العميل', s.name); if(n){ s.name = n; setStore(STORAGE.active, active); updateUI(); } } };
+
+    // نافذة إضافة مشتريات لجلسة نشطة
+    window.openAddExtras = function(id) {
+        currentAddSessionId = id;
+        document.getElementById('addExtName').value = '';
+        document.getElementById('addExtPrice').value = '';
+        document.getElementById('addExtrasModal').style.display = 'flex';
+    };
+
+    document.getElementById('saveAddExtras').onclick = () => {
+        if (!currentAddSessionId) return;
+        const name = document.getElementById('addExtName').value.trim();
+        const price = parseFloat(document.getElementById('addExtPrice').value);
+        if (!name || isNaN(price)) return showToast('أدخل اسم وسعر صحيح', 'error');
+
+        const active = getStore(STORAGE.active);
+        const session = active.find(s => s.id === currentAddSessionId);
+        if (session) {
+            if (!session.extras) session.extras = [];
+            session.extras.push({ name, price });
+            setStore(STORAGE.active, active);
+            updateUI();
+            showToast(`✅ تمت إضافة ${name} بـ ${price} ج.م`);
+        }
+        document.getElementById('addExtrasModal').style.display = 'none';
+        currentAddSessionId = null;
+    };
+
+    document.getElementById('cancelAddExtras').onclick = () => {
+        document.getElementById('addExtrasModal').style.display = 'none';
+        currentAddSessionId = null;
+    };
+
+    window.openEndModal = function(id) {
+        const active = getStore(STORAGE.active); const s = active.find(s=>s.id===id); if(!s) return;
+        window._endId = id; endExtras = []; document.getElementById('endExtrasList').innerHTML = '';
+        const elapsed = Date.now() - s.startTime, hrs = elapsed/3600000;
+        const price = calcPrice(s.plan, hrs), extrasTotal = (s.extras||[]).reduce((a,b)=>a+b.price,0);
+        const total = price + extrasTotal;
+        document.getElementById('endInfo').innerHTML = `<b>${s.name}</b><br>⏱ ${fmtTime(elapsed)} (${hrs.toFixed(2)} ساعة)<br>💰 السعر الأساسي: ${price} ج.م<br>🧃 الإضافات الحالية: ${extrasTotal} ج.م`;
+        document.getElementById('endFinalPrice').value = total;
+        document.getElementById('endModal').style.display = 'flex';
+    };
+
+    document.getElementById('addEndExtra').onclick = () => {
+        const n = document.getElementById('endExtraName').value.trim(), p = parseFloat(document.getElementById('endExtraPrice').value);
+        if(!n || isNaN(p)) return;
+        endExtras.push({name:n, price:p});
+        document.getElementById('endExtrasList').innerHTML = endExtras.map(e=>`<span style="background:var(--surface2);padding:4px 10px;border-radius:15px;">${e.name} ${e.price}ج</span>`).join('');
+        document.getElementById('endExtraName').value = ''; document.getElementById('endExtraPrice').value = '';
+        // تحديث السعر النهائي في الحقل
+        const currentBase = parseFloat(document.getElementById('endFinalPrice').value) || 0;
+        document.getElementById('endFinalPrice').value = currentBase + p;
+    };
+
+    document.querySelectorAll('.quick-price-btn').forEach(btn => {
+        btn.onclick = () => {
+            document.getElementById('endFinalPrice').value = parseFloat(btn.dataset.price);
+        };
+    });
+
+    document.getElementById('confirmEnd').onclick = () => {
+        if(!window._endId) return;
+        const active = getStore(STORAGE.active); const idx = active.findIndex(s=>s.id===window._endId);
+        if(idx===-1) return;
+        const s = active[idx], elapsed = Date.now() - s.startTime, hrs = elapsed/3600000;
+        const allExtras = [...(s.extras||[]), ...endExtras];
+        const extrasTotal = allExtras.reduce((a,b)=>a+b.price,0);
+        const calculatedPrice = calcPrice(s.plan, hrs) + extrasTotal;
+        const finalPrice = parseFloat(document.getElementById('endFinalPrice').value) || calculatedPrice;
+        const startTime = new Date(s.startTime), endTime = new Date();
+        const formatDateTime = (date) => date.toLocaleString(lang==='ar'?'ar-EG':'en-US', {year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false});
+        const paymentMethod = document.getElementById('endPayment').value;
+        const historyEntry = {
+            ...s, endTime: Date.now(), startTimeFormatted: formatDateTime(startTime),
+            endTimeFormatted: formatDateTime(endTime), duration: fmtTime(elapsed),
+            totalPrice: finalPrice, extras: allExtras,
+            payment: paymentMethod, date: s.date
+        };
+        let history = getStore(STORAGE.history); history.unshift(historyEntry); setStore(STORAGE.history, history);
+        active.splice(idx,1); setStore(STORAGE.active, active);
+        document.getElementById('endModal').style.display = 'none'; endExtras = []; updateUI();
+        showToast(`✅ تم إنهاء الجلسة بـ ${finalPrice} ج.م`, 'success');
+    };
+    document.getElementById('cancelEnd').onclick = () => document.getElementById('endModal').style.display = 'none';
+
+    document.getElementById('startSession').onclick = () => {
+        const name = document.getElementById('sName').value.trim();
+        if(!name) return showToast('الاسم مطلوب','error');
+        const session = {
+            id: Date.now().toString(36), name, phone: document.getElementById('sPhone').value,
+            employee: document.getElementById('sEmployee').value, shift: document.getElementById('sShift').value,
+            plan: selectedPlan, startTime: Date.now(), extras: [...tempExtras],
+            notes: document.getElementById('sNotes').value, date: new Date().toISOString().slice(0,10)
+        };
+        let active = getStore(STORAGE.active); active.push(session); setStore(STORAGE.active, active);
+        document.getElementById('sName').value = ''; document.getElementById('sPhone').value = ''; document.getElementById('sNotes').value = '';
+        tempExtras = []; document.getElementById('extrasList').innerHTML = ''; updateUI(); showToast('✅ بدأت الجلسة');
+    };
+
+    document.getElementById('addExtra').onclick = () => {
+        const n = document.getElementById('extraName').value.trim(), p = parseFloat(document.getElementById('extraPrice').value);
+        if(!n || isNaN(p)) return;
+        tempExtras.push({name:n, price:p});
+        document.getElementById('extrasList').innerHTML = tempExtras.map(e=>`<span style="background:var(--surface2);padding:4px 10px;border-radius:15px;">${e.name} ${e.price}ج</span>`).join('');
+        document.getElementById('extraName').value = ''; document.getElementById('extraPrice').value = '';
+    };
+
+    document.querySelectorAll('#priceTags .price-tag').forEach(t => t.onclick = () => {
+        document.querySelectorAll('#priceTags .price-tag').forEach(x=>x.classList.remove('selected'));
+        t.classList.add('selected'); selectedPlan = t.dataset.plan;
+    });
+
+    function renderHistory() {
+        const history = getStore(STORAGE.history);
+        const search = document.getElementById('searchHistory').value.trim().toLowerCase();
+        const filterDate = document.getElementById('filterDate').value;
+        let filtered = history;
+        if(filterDate) filtered = filtered.filter(h=>h.date===filterDate);
+        if(search) filtered = filtered.filter(h=>(h.name||'').toLowerCase().includes(search)||(h.phone||'').includes(search));
+
+        const sorted = [...filtered].sort((a,b) => (b.date||'').localeCompare(a.date||''));
+
+        let lastDate = '';
+        let html = '';
+        sorted.forEach(h => {
+            if (h.date && h.date !== lastDate) {
+                html += `<div class="day-separator"><span>📅 ${h.date}</span></div>`;
+                lastDate = h.date;
+            }
+            const extrasStr = h.extras && h.extras.length ? '🧃 ' + h.extras.map(e=>`${e.name} (${e.price}ج)`).join(' · ') : '';
+            const paymentLabel = h.payment === 'cash' ? '💵 كاش' : h.payment === 'transfer' ? '📲 تحويل' : '📦 اشتراك';
+            html += `<div class="session-row">
+                <div class="avatar">${h.name[0]}</div>
+                <div class="session-info">
+                    <b>${h.name}</b>
+                    <div class="session-details">
+                        👤 ${h.employee || ''}<br>
+                        🕒 ${h.startTimeFormatted || ''} → ${h.endTimeFormatted || ''}<br>
+                        ⏱ المدة: ${h.duration || ''}<br>
+                        💰 السعر: ${h.totalPrice} ج.م ${extrasStr ? '| ' + extrasStr : ''}<br>
+                        ${paymentLabel}
+                    </div>
+                </div>
+                <button class="btn-icon danger" onclick="deleteHistory('${h.id}')">🗑️</button>
+            </div>`;
+        });
+        document.getElementById('historyList').innerHTML = html || '<div style="text-align:center;padding:20px;">لا يوجد سجل</div>';
+    }
+    window.deleteHistory = id => { if(confirm('حذف؟')){ setStore(STORAGE.history, getStore(STORAGE.history).filter(h=>h.id!==id)); updateUI(); } };
+    document.getElementById('searchHistory').oninput = renderHistory;
+    document.getElementById('filterDate').onchange = renderHistory;
+    document.getElementById('clearFilter').onclick = () => { document.getElementById('filterDate').value=''; document.getElementById('searchHistory').value=''; renderHistory(); };
+
+    function renderCash() {
+        const cash = getStore(STORAGE.cash);
+        const bal = cash.reduce((s,e)=>s+(e.type==='in'?e.amount:-e.amount),0);
+        document.getElementById('cashBal').textContent = bal + ' ج.م';
+        document.getElementById('cashList').innerHTML = cash.map(e=>`<div class="session-row"><span>${e.type==='in'?'⬇️':'⬆️'} ${e.amount} ج.م ${e.desc||''}</span><button class="btn-icon danger" onclick="deleteCash('${e.id}')">🗑️</button></div>`).join('');
+    }
+    window.deleteCash = id => { if(confirm('حذف؟')){ setStore(STORAGE.cash, getStore(STORAGE.cash).filter(e=>e.id!==id)); updateUI(); } };
+    document.getElementById('addCash').onclick = () => {
+        const amt = parseFloat(document.getElementById('cashAmt').value);
+        if(!amt) return;
+        let cash = getStore(STORAGE.cash); cash.unshift({id:Date.now().toString(36), date:new Date().toISOString(), amount:amt, type:document.getElementById('cashType').value, desc:document.getElementById('cashDesc').value});
+        setStore(STORAGE.cash, cash); updateUI(); showToast('تمت الإضافة');
+    };
+
+    function renderPurchases() {
+        const pur = getStore(STORAGE.purchases);
+        document.getElementById('purchasesList').innerHTML = pur.map(p=>`<div class="session-row"><span>${p.employee} - ${p.amount} ج.م (${p.desc||''})</span><button class="btn-icon danger" onclick="deletePur('${p.id}')">🗑️</button></div>`).join('');
+    }
+    window.deletePur = id => { if(confirm('حذف؟')){ setStore(STORAGE.purchases, getStore(STORAGE.purchases).filter(p=>p.id!==id)); updateUI(); } };
+    document.getElementById('addPurchase').onclick = () => {
+        const amt = parseFloat(document.getElementById('purAmount').value);
+        if(!amt) return;
+        let pur = getStore(STORAGE.purchases); pur.unshift({id:Date.now().toString(36), employee:document.getElementById('purEmployee').value, amount:amt, desc:document.getElementById('purDesc').value, date:new Date().toISOString().slice(0,10)});
+        setStore(STORAGE.purchases, pur); updateUI(); showToast('🧾 تم التسجيل'); document.getElementById('purAmount').value=''; document.getElementById('purDesc').value='';
+    };
+
+    function renderKitchen() {
+        const items = getStore(STORAGE.kitchen);
+        document.getElementById('kitchenList').innerHTML = items.length ? items.map(i=>`<div class="session-row"><span>${i.name} - ${i.price} ج.م (${i.qty})</span><button class="btn-icon danger" onclick="deleteKitchen('${i.id}')">🗑️</button></div>`).join('') : '<div style="text-align:center;padding:20px;">لا توجد أصناف</div>';
+    }
+    window.deleteKitchen = id => { if(confirm('حذف؟')){ setStore(STORAGE.kitchen, getStore(STORAGE.kitchen).filter(i=>i.id!==id)); updateUI(); } };
+    document.getElementById('addKitchen').onclick = () => {
+        const name = document.getElementById('kName').value.trim();
+        const price = parseFloat(document.getElementById('kPrice').value);
+        const qty = parseInt(document.getElementById('kQty').value) || 0;
+        if(!name || isNaN(price)) return showToast('أدخل اسم وسعر صحيح','error');
+        let items = getStore(STORAGE.kitchen); items.unshift({id:Date.now().toString(36), name, price, qty});
+        setStore(STORAGE.kitchen, items); updateUI(); showToast('🍔 تمت الإضافة');
+        document.getElementById('kName').value = ''; document.getElementById('kPrice').value = ''; document.getElementById('kQty').value = '';
+    };
+
+    document.getElementById('savePrices').onclick = () => {
+        const prices = {
+            hourly: parseFloat(document.getElementById('setHourly').value) || DEFAULT_PRICES.hourly,
+            threeHours: parseFloat(document.getElementById('set3Hours').value) || DEFAULT_PRICES.threeHours,
+            sixHours: parseFloat(document.getElementById('set6Hours').value) || DEFAULT_PRICES.sixHours,
+            fullDay: parseFloat(document.getElementById('setFullDay').value) || DEFAULT_PRICES.fullDay,
+            sub50: parseFloat(document.getElementById('setSub50').value) || DEFAULT_PRICES.sub50,
+            sub100: parseFloat(document.getElementById('setSub100').value) || DEFAULT_PRICES.sub100,
+            monthly: parseFloat(document.getElementById('setMonthly').value) || DEFAULT_PRICES.monthly
+        };
+        savePrices(prices);
+        showToast('✅ تم حفظ الأسعار الجديدة', 'success');
+        updateUI();
+    };
+
+    function loadPricesToSettings() {
+        const prices = getPrices();
+        document.getElementById('setHourly').value = prices.hourly;
+        document.getElementById('set3Hours').value = prices.threeHours;
+        document.getElementById('set6Hours').value = prices.sixHours;
+        document.getElementById('setFullDay').value = prices.fullDay;
+        document.getElementById('setSub50').value = prices.sub50;
+        document.getElementById('setSub100').value = prices.sub100;
+        document.getElementById('setMonthly').value = prices.monthly;
+    }
+
+    document.getElementById('exportBtn').onclick = () => {
+        const data = {
+            active: getStore(STORAGE.active), history: getStore(STORAGE.history),
+            cash: getStore(STORAGE.cash), purchases: getStore(STORAGE.purchases),
+            kitchen: getStore(STORAGE.kitchen), prices: getPrices()
+        };
+        const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'saay_backup.json'; a.click();
+    };
+    document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+    document.getElementById('importFile').onchange = e => {
+        const file = e.target.files[0]; if(!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => { try {
+            const data = JSON.parse(ev.target.result);
+            if(data.active) setStore(STORAGE.active, data.active);
+            if(data.history) setStore(STORAGE.history, data.history);
+            if(data.cash) setStore(STORAGE.cash, data.cash);
+            if(data.purchases) setStore(STORAGE.purchases, data.purchases);
+            if(data.kitchen) setStore(STORAGE.kitchen, data.kitchen);
+            if(data.prices) savePrices(data.prices);
+            updateUI(); loadPricesToSettings();
+            showToast('✅ تم الاستيراد','success');
+        } catch(ex) { showToast('ملف غير صالح','error'); } };
+        reader.readAsText(file);
+    };
+
+    document.querySelectorAll('.nav-item').forEach(b => b.onclick = () => {
+        document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+        b.classList.add('active');
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+        document.getElementById(b.dataset.page).classList.add('active');
+        if (b.dataset.page === 'settingsPage') loadPricesToSettings();
+    });
+
+    let dark = localStorage.getItem('saay_dark')==='true';
+    function applyDark() { document.body.classList.toggle('dark', dark); document.getElementById('btnDark').textContent = dark?'☀️':'🌙'; }
+    document.getElementById('btnDark').onclick = ()=>{ dark=!dark; localStorage.setItem('saay_dark',dark); applyDark(); };
+    applyDark();
+
+    document.getElementById('btnLang').onclick = ()=>{ lang = lang==='ar'?'en':'ar'; localStorage.setItem('saay_lang',lang); updateLang(); };
+    updateLang();
+
+    function updateDateTime() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('dateDisplay').textContent = now.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', options);
+        document.getElementById('timeDisplay').textContent = now.toLocaleTimeString(lang === 'ar' ? 'ar-EG' : 'en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    function checkAuth() {
+        if(sessionStorage.getItem('saay_auth')) { document.getElementById('loginScreen').style.display = 'none'; updateUI(); }
+        else { document.getElementById('loginScreen').style.display = 'flex'; }
+    }
+    document.getElementById('btnLogin').onclick = () => {
+        if(document.getElementById('passwordInput').value === PASSWORD) {
+            sessionStorage.setItem('saay_auth','1'); document.getElementById('loginScreen').style.display = 'none'; updateUI();
+        } else { document.getElementById('loginError').textContent = 'كلمة مرور خاطئة'; }
+    };
+    document.getElementById('logoutBtn').onclick = ()=>{ sessionStorage.removeItem('saay_auth'); checkAuth(); };
+
+    if(!sessionStorage.getItem('saay_welcome')){
+        sessionStorage.setItem('saay_welcome','1');
+        setTimeout(()=>{ const o=document.getElementById('welcomeOverlay'); if(o) o.style.display='none'; }, 2500);
+    } else { const o=document.getElementById('welcomeOverlay'); if(o) o.style.display='none'; }
+
+    checkAuth();
+    setInterval(() => { if(document.getElementById('dashboard').classList.contains('active')) updateUI(); }, 1000);
+})();
+</script>
+</body>
+</html>
